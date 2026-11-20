@@ -70,8 +70,8 @@ Ordem: **rascunho no painel (destrava keys grátis)** → keys+convex env → E2
 - Evolution: EVOLUTION_API_URL/KEY (pegar no imac) + NOTIFY_SECRET + APP_URL local
 - Submeter rascunho no painel hackbrasil → destrava perks (Firecrawl 5k, Nvoip 3m, Devin $20)
 
-### [SQUAD] Divisão do time (proposta ao grupo 09/11)
-- Laura → T044 auth + perfil | Asthri → filtros feed | AdminLTR → qualidade sabatina | Felipe → inscrição+vídeo | Devin → E2E+voz+crons
+### ~~[SQUAD] Divisão do time~~ ☠️ CANCELADO (20/11)
+- Grupo no vácuo desde 13/11 (última msg de outra pessoa); verificado via WhatsApp — ninguém respondeu ping de 17, 18 e 20/11. Time = Felipe + Devin. Execução serial já era o modo do repo (D009).
 
 ### ~~[T027] Mentor com voz (Gemini Live)~~ → virou T053 (Agora, D012)
 
@@ -97,17 +97,22 @@ Ordem: **rascunho no painel (destrava keys grátis)** → keys+convex env → E2
 - Dono: Devin · condicional
 
 ### [V01] Validação concierge — oferta + 15-20 artistas a R$9,90
-- Dono: Muniz (rede) + Devin (texto da oferta, parecer)
+- Dono: Felipe (rede) — OPCIONAL agora; se rodar, conversão vira evidência no pitch
 - Pronto quando: ≥5 respostas reais; conversão registrada em DECISOES.md
 
-### [P001] Workstream submissão — roteiro do vídeo por critério da rubrica
+### ~~[P001] Workstream submissão — roteiro do vídeo por critério da rubrica~~ ✅
 ### [P002] Gravação incremental de clipes (B-roll conforme features mergem)
-### [P003] Texto de submissão + descrição no painel
+### ~~[P003] Texto de submissão + descrição no painel~~ ✅ (specs/…/submissao.md; revisão no painel)
 ### [P004] README/descrição EN (T049 — júri parcialmente não-PT)
 ### [P005] Backup local do vídeo + conta reserva de demo
 ### [P006] Q&A + sabatina de jurado (playbook pitch)
 ### [P007] Upload da submissão com folga (≠30/nov 23h)
 ### [P008] Ensaio da final presencial (caso finalista)
+
+### [P009] Rascunho no painel → créditos ✅ EM ANDAMENTO (20/11)
+- Rascunho inicial salvo v1 (trilha/repo/landing/terms) — **falta só video_url** (Felipe gravando)
+- Projeto: revisão salva no painel (título/resumo/descrição/trilha/repo/demo) — falta videoUrl
+- Quando link do vídeo chegar: colar nos DOIS lugares → VERIFICAR E ENVIAR (rascunho) + ENVIAR SUBMISSÃO (projeto, editável até 30/nov)
 
 ## Fazendo
 
