@@ -109,10 +109,17 @@ Ordem: **rascunho no painel (destrava keys grátis)** → keys+convex env → E2
 ### [P007] Upload da submissão com folga (≠30/nov 23h)
 ### [P008] Ensaio da final presencial (caso finalista)
 
-### [P009] Rascunho no painel → créditos ✅ EM ANDAMENTO (20/11)
-- Rascunho inicial salvo v1 (trilha/repo/landing/terms) — **falta só video_url** (Felipe gravando)
+### [P009] Rascunho no painel → créditos ✅ EM ANDAMENTO (23/11)
+- Time Vibe Smokers = Felipe (líder) + Bebé Salvego (2/4) — Bebé precisa entrar no painel c/ bebecontatobastet@gmail.com e aceitar os termos p/ destravar os créditos dela
+- Rascunho inicial salvo v1 (trilha/repo/landing/terms) — **falta só video_url**
 - Projeto: revisão salva no painel (título/resumo/descrição/trilha/repo/demo) — falta videoUrl
 - Quando link do vídeo chegar: colar nos DOIS lugares → VERIFICAR E ENVIAR (rascunho) + ENVIAR SUBMISSÃO (projeto, editável até 30/nov)
+
+### [P010] B-roll gravado em prod como Bebé ✅ (23/11)
+- Perfil real dela semeado em prod (SP, MEI, jazz/MPB/R&B): 25 leads, 5 gigs (R$25.700 a receber / R$10.500 atrasado), pipeline c/ banca 78/100 (Mauá/SP)
+- 10 clipes em `video/broll/` (gitignored): radar 264 opps·8 fit, pipeline, agenda, prospecção, coach ("Fala, Bebé"), EPK real dela, assinatura, landing, **sabatina ao vivo → veredito 32/100 "inabilitada por doc essencial"** (Declaração de Representação de Grupo), paywall→Pix→"pagamento confirmado"
+- Recorders versionados: `scripts/record-broll.py`, `record-sabatina.py`, `record-pix.py`
+- Falta: takes falados (Felipe + Bebé, roteiro em `specs/…/roteiro-camera.md` — enviado no zap dela) → montagem ffmpeg → upload → video_url
 
 ## Fazendo
 
