@@ -15,9 +15,9 @@ export const run = internalAction({
 
     for (const profile of profiles) {
       const [pipeline, leads, gigs] = await Promise.all([
-        ctx.runQuery(api.pipeline.listForProfile, { profileId: profile._id }),
-        ctx.runQuery(api.leads.listForProfile, { profileId: profile._id }),
-        ctx.runQuery(api.gigs.listForProfile, { profileId: profile._id }),
+        ctx.runQuery(api.pipeline.listForProfile, { secret: process.env.NOTIFY_SECRET ?? "", profileId: profile._id }),
+        ctx.runQuery(api.leads.listForProfile, { secret: process.env.NOTIFY_SECRET ?? "", profileId: profile._id }),
+        ctx.runQuery(api.gigs.listForProfile, { secret: process.env.NOTIFY_SECRET ?? "", profileId: profile._id }),
       ]);
 
       const deadlines = pipeline.filter(

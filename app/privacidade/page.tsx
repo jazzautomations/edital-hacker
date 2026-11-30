@@ -41,6 +41,17 @@ export default function Privacidade() {
         <li><b className="text-neutral-100">Gmail e Google Agenda</b> (via Composio): só se você conectar, e você desconecta quando quiser.</li>
       </ul>
 
+      <H>Proteção dos documentos</H>
+      <p className="mt-3">
+        A sessão e o dono do documento são conferidos no servidor para listar, alterar, baixar ou apagar arquivos.
+        O cofre não publica links diretos de download. Cada download exige uma sessão válida, e registramos a operação sem copiar o conteúdo do arquivo para o registro.
+      </p>
+      <p className="mt-3">
+        O Convex fornece criptografia AES de 256 bits no armazenamento e TLS na transmissão.
+        Isso não é criptografia de ponta a ponta: o serviço autorizado consegue processar os dados para executar as funções do produto.
+        Os arquivos do cofre não são enviados aos modelos de IA. O coach usa informações de validade e identificação dos documentos para preparar os checklists.
+      </p>
+
       <H>Teus direitos</H>
       <p className="mt-3">
         Pela LGPD você pode ver, corrigir, levar embora e apagar teus dados. Cada documento tem um botão de apagar na página de documentos, e o arquivo sai do nosso armazenamento na hora. Pra apagar a conta inteira, usa “Apagar minha conta” no menu da conta.

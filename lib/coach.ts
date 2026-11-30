@@ -524,7 +524,7 @@ export async function runCoachTool(
       return `Intel do financiador pronta e salva no edital:\n${String(d).slice(0, 1200)}`;
     }
     case "review_contract": {
-      const { CONTRACT_REVIEW_SYSTEM } = await import("@/app/api/revisar-contrato/route");
+      const { CONTRACT_REVIEW_SYSTEM } = await import("@/lib/contractReview");
       const parecer = await import("@/lib/llm").then((m) =>
         m.chat([
           { role: "system", content: CONTRACT_REVIEW_SYSTEM },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery } from "convex/react";
+import { useMutation, useQuery } from "@/lib/privateConvex";
 import Link from "next/link";
 import { use, useEffect, useRef, useState } from "react";
 import { api } from "@/convex/_generated/api";
@@ -12,6 +12,7 @@ import { prazoConfiavel, valorConfiavel, viewOf } from "@/lib/opp";
 import { useAuthEmail } from "@/lib/useAuth";
 import { useMyProfile } from "@/lib/useProfile";
 import VoiceSabatina from "@/components/VoiceSabatina";
+import { SignIn } from "@/components/SignIn";
 import { Badge, Button, Card, Field, Input, LinkButton, Notice, Page, Select, Skeleton, Textarea, brl, dataCurta, diasAte } from "@/components/ui";
 
 interface Msg {
@@ -37,7 +38,7 @@ export default function Sabatina({ params }: { params: Promise<{ id: string }> }
   const oppId = id as Id<"opportunities">;
   const opp = useQuery(api.opportunities.get, { id: oppId }) as Opportunity | null | undefined;
 
-  const { email, ready } = useAuthEmail();
+  const { email, token, ready } = useAuthEmail();
   const profile = useMyProfile();
   const planStatus = useQuery(api.billing.planStatus, profile ? { profileId: profile._id as any } : "skip") as
     | { plan: string; unlockedOpportunityIds: string[]; sabatinaCount: number }
@@ -105,7 +106,7 @@ export default function Sabatina({ params }: { params: Promise<{ id: string }> }
       const res = await fetch("/api/sabatina", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ context, history }),
+        body: JSON.stringify({ token, opportunityId: oppId, history }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || (!data.reply && !data.verdict)) throw new Error(data.error ?? "sem resposta");
@@ -166,6 +167,8 @@ export default function Sabatina({ params }: { params: Promise<{ id: string }> }
       </Page>
     );
   }
+
+  if (!profile) return <SignIn profile={profile} title="Preparar minha inscrição" blurb="Entre para fazer sua sabatina e guardar o parecer na sua conta. A primeira é grátis." />;
 
   const v = viewOf(opp);
   const dias = prazoConfiavel(diasAte(opp.registrationTo));

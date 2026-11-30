@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery } from "convex/react";
+import { useMutation, useQuery } from "@/lib/privateConvex";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/convex/_generated/api";
 import { useAuthEmail } from "@/lib/useAuth";
@@ -20,7 +20,7 @@ type Doc = {
   fileName?: string;
   contentType?: string;
   size?: number;
-  url?: string | null;
+  hasFile?: boolean;
   createdAt?: number;
 };
 
@@ -67,7 +67,6 @@ export default function Documentos() {
   const { email, token, ready } = useAuthEmail();
   const profile = useMyProfile();
   const docs = useQuery(api.documents.listForProfile, profile ? { profileId: profile._id as any } : "skip") as Doc[] | undefined;
-  const genUrl = useMutation(api.documents.generateUploadUrl);
   const add = useMutation(api.documents.add);
   const update = useMutation(api.documents.update);
   const remove = useMutation(api.documents.remove);
@@ -139,32 +138,29 @@ export default function Documentos() {
     setBusy(true);
     setErr(null);
     try {
-      let storageId: string | undefined;
       if (form.file) {
-        const url = await genUrl({ profileId: profile._id as any });
-        const up = await fetch(url, {
+        const body = new FormData();
+        body.set("file", form.file);
+        body.set("name", form.name.trim());
+        body.set("kind", form.kind);
+        body.set("expiresAt", form.expiresAt);
+        const up = await fetch(`${process.env.NEXT_PUBLIC_CONVEX_URL!.replace(/\.convex\.cloud\/?$/, ".convex.site")}/documents/upload`, {
           method: "POST",
-          headers: { "Content-Type": form.file.type || "application/octet-stream" },
-          body: form.file,
+          headers: { Authorization: `Bearer ${token}` },
+          body,
         });
-        if (!up.ok) throw new Error("upload");
-        storageId = (await up.json()).storageId;
-      }
-      await add({
+        if (!up.ok) throw new Error((await up.json()).error ?? "O envio falhou.");
+      } else await add({
         profileId: profile._id as any,
         name: form.name.trim(),
         kind: form.kind,
         expiresAt: form.expiresAt || undefined,
-        storageId: storageId as any,
-        fileName: form.file?.name,
-        contentType: form.file?.type || undefined,
-        size: form.file?.size,
       });
       setForm({ name: "", kind: form.kind, expiresAt: "", file: null });
       if (fileRef.current) fileRef.current.value = "";
       setOpen(false);
-    } catch {
-      setErr("O envio falhou no meio do caminho. Confere a conexão e tenta de novo, teu arquivo continua aí.");
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : "O envio falhou. Confere a conexão e tenta de novo.");
     } finally {
       setBusy(false);
     }
@@ -334,10 +330,21 @@ export default function Documentos() {
                         <Badge tone={st.tone}>{st.text}</Badge>
                       </div>
                       <div className="mt-3 flex flex-wrap items-center gap-2">
-                        {d.url && (
-                          <a href={d.url} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center rounded-full border border-neutral-700 px-3 text-xs font-medium text-neutral-100 hover:border-neutral-500">
-                            Abrir arquivo
-                          </a>
+                        {d.hasFile && (
+                          <button type="button" onClick={async () => {
+                            try {
+                              const response = await fetch(`${process.env.NEXT_PUBLIC_CONVEX_URL!.replace(/\.convex\.cloud\/?$/, ".convex.site")}/documents/download`, {
+                                method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ id: d._id }),
+                              });
+                              if (!response.ok) throw new Error("Não foi possível baixar. Entre novamente e tente de novo.");
+                              const url = URL.createObjectURL(await response.blob());
+                              const link = document.createElement("a");
+                              link.href = url; link.download = d.fileName ?? d.name; link.click();
+                              setTimeout(() => URL.revokeObjectURL(url), 30000);
+                            } catch (error) { setErr(error instanceof Error ? error.message : "O download falhou."); }
+                          }} className="inline-flex h-8 items-center rounded-full border border-neutral-700 px-3 text-xs font-medium text-neutral-100 hover:border-neutral-500">
+                            Baixar arquivo
+                          </button>
                         )}
                         <label className="inline-flex items-center gap-2 text-xs text-neutral-400">
                           Validade

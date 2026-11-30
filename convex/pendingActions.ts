@@ -1,3 +1,4 @@
+import { assertOwned } from "./access";
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 
@@ -5,24 +6,30 @@ import { mutation, query } from "./_generated/server";
 // o artista confirma em /prospeccao. Nenhum stage move sem clique humano.
 
 export const listPending = query({
-  args: { profileId: v.id("profiles") },
-  handler: async (ctx, args) =>
-    ctx.db
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), profileId: v.id("profiles") },
+  handler: async (ctx, { token, secret, ...args }) =>
+    {
+    await assertOwned(ctx, { token, secret }, args);
+    return ctx.db
       .query("pendingActions")
       .withIndex("by_profile", (q) => q.eq("profileId", args.profileId).eq("status", "pending"))
       .order("desc")
-      .take(20),
+      .take(20);
+  },
 });
 
 export const propose = mutation({
   args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()),
     profileId: v.id("profiles"),
     type: v.string(),
     label: v.string(),
     description: v.optional(v.string()),
     payload: v.optional(v.any()),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, { token, secret, ...args }) => {
+    await assertOwned(ctx, { token, secret }, args);
     // evita duplicar proposta idêntica pendente
     const existing = await ctx.db
       .query("pendingActions")
@@ -42,8 +49,10 @@ export const propose = mutation({
 });
 
 export const apply = mutation({
-  args: { id: v.id("pendingActions") },
-  handler: async (ctx, args) => {
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), id: v.id("pendingActions") },
+  handler: async (ctx, { token, secret, ...args }) => {
+    await assertOwned(ctx, { token, secret }, args);
     const action = await ctx.db.get(args.id);
     if (!action || action.status !== "pending") return { ok: false };
     if (action.type === "move_lead_stage" && action.payload?.leadId && action.payload?.stage) {
@@ -68,8 +77,10 @@ export const apply = mutation({
 
 // Undo de 1 clique (HAX G9-C): desfaz o último apply.
 export const undo = mutation({
-  args: { id: v.id("pendingActions") },
-  handler: async (ctx, args) => {
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), id: v.id("pendingActions") },
+  handler: async (ctx, { token, secret, ...args }) => {
+    await assertOwned(ctx, { token, secret }, args);
     const action = await ctx.db.get(args.id);
     if (!action || action.status !== "applied" || !action.payload?.prevStage) return { ok: false };
     if (action.type === "move_lead_stage" && action.payload?.leadId) {
@@ -84,8 +95,10 @@ export const undo = mutation({
 });
 
 export const dismiss = mutation({
-  args: { id: v.id("pendingActions") },
-  handler: async (ctx, args) => {
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), id: v.id("pendingActions") },
+  handler: async (ctx, { token, secret, ...args }) => {
+    await assertOwned(ctx, { token, secret }, args);
     await ctx.db.patch(args.id, { status: "dismissed" });
   },
 });

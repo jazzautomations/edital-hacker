@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ConvexHttpClient } from "convex/browser";
+import { ConvexHttpClient } from "@/lib/serverConvex";
 import { api } from "@/convex/_generated/api";
 import { composioConfigured, fetchInbox, gmailStatus } from "@/lib/composio";
 import { jsonChat, llmConfigured } from "@/lib/llm";

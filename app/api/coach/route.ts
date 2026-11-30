@@ -1,15 +1,16 @@
 import { NextResponse } from "next/server";
-import { ConvexHttpClient } from "convex/browser";
+import { ConvexHttpClient } from "@/lib/serverConvex";
 import { api } from "@/convex/_generated/api";
 import { chatWithTools, llmConfigured } from "@/lib/llm";
 import { COACH_SYSTEM, COACH_TOOLS, contextBlock, runCoachTool, scrubInternal } from "@/lib/coach";
+import { usageObserver } from "@/lib/usageObserver";
 
 export async function POST(req: Request) {
   if (!llmConfigured()) {
     return NextResponse.json({ error: "LLM_API_KEY not configured" }, { status: 503 });
   }
   const { token, message } = (await req.json()) as { token: string; message: string };
-  if (!token || !message) {
+  if (typeof token !== "string" || typeof message !== "string" || !message.trim() || message.length > 4000) {
     return NextResponse.json({ error: "token + message required" }, { status: 400 });
   }
 
@@ -54,7 +55,9 @@ export async function POST(req: Request) {
         })
         .catch(() => {});
       return result;
-    }
+    },
+    undefined,
+    usageObserver(convex, profile._id, "coach_text")
     ));
   } catch (e) {
     console.error("[coach]", e);

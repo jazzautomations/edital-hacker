@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ConvexHttpClient } from "convex/browser";
+import { ConvexHttpClient } from "@/lib/serverConvex";
 import { api } from "@/convex/_generated/api";
 import { runCoachTool } from "@/lib/coach";
 import { verifyParts } from "@/lib/sign";

@@ -1,3 +1,4 @@
+import { assertOwned } from "./access";
 import { v } from "convex/values";
 import { PACKS, type PackId } from "../lib/plans";
 import { action, internalMutation, internalQuery, query, type MutationCtx } from "./_generated/server";
@@ -20,8 +21,10 @@ const PRODUCT_ENV: Record<string, string | undefined> = {
 };
 
 export const planStatus = query({
-  args: { profileId: v.id("profiles") },
-  handler: async (ctx, args) => {
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), profileId: v.id("profiles") },
+  handler: async (ctx, { token, secret, ...args }) => {
+    await assertOwned(ctx, { token, secret }, args);
     const profile = await ctx.db.get(args.profileId);
     const sub = await ctx.db
       .query("subscriptions")
@@ -47,13 +50,15 @@ export const planStatus = query({
 
 export const subscribe = action({
   args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()),
     profileId: v.id("profiles"),
     plan: v.string(),
     cycle: v.string(),
     returnUrl: v.string(),
     completionUrl: v.string(),
   },
-  handler: async (_ctx, args) => {
+  handler: async (_ctx, { token, secret, ...args }) => {
+    await _ctx.runQuery(internal.access.authorize, { token, secret, scope: args });
     const productId = PRODUCT_ENV[`${args.plan}:${args.cycle}`];
     if (!productId) throw new Error(`Produto não configurado: ${args.plan} ${args.cycle}`);
     return await createSubscriptionCheckout({
@@ -67,12 +72,14 @@ export const subscribe = action({
 
 export const unlockEdital = action({
   args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()),
     profileId: v.id("profiles"),
     opportunityId: v.id("opportunities"),
     returnUrl: v.string(),
     completionUrl: v.string(),
   },
-  handler: async (_ctx, args) => {
+  handler: async (_ctx, { token, secret, ...args }) => {
+    await _ctx.runQuery(internal.access.authorize, { token, secret, scope: args });
     const productId = process.env.ABACATE_PRODUCT_UNLOCK;
     if (!productId) throw new Error("Produto UNLOCK não configurado");
     return await createOneOffCheckout({
@@ -88,11 +95,13 @@ export const unlockEdital = action({
 // Preço do unlock vem de env (ABACATE_UNLOCK_PRICE_CENTS, default 990 = R$9,90).
 export const pixUnlock = action({
   args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()),
     profileId: v.id("profiles"),
     opportunityId: v.id("opportunities"),
     taxId: v.string(), // CPF/CNPJ de quem paga — o Pix exige e não pode ser inventado
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, { token, secret, ...args }) => {
+    await ctx.runQuery(internal.access.authorize, { token, secret, scope: args });
     const profile = (await ctx.runQuery(internal.profiles.getById, { id: args.profileId })) as any;
     if (!profile) throw new Error("Perfil não encontrado");
     const taxId = validTaxId(args.taxId);
@@ -187,8 +196,10 @@ export const settlePixCharge = internalMutation({
 // A tela consulta isto enquanto o QR está aberto: confere na AbacatePay e,
 // se pagou, destrava. Não depende do webhook chegar.
 export const pixStatus = action({
-  args: { pixId: v.string() },
-  handler: async (ctx, args): Promise<{ status: string }> => {
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), pixId: v.string() },
+  handler: async (ctx, { token, secret, ...args }): Promise<{ status: string }> => {
+    await ctx.runQuery(internal.access.authorize, { token, secret, scope: args });
     const charge = await ctx.runQuery(internal.billing.getPixCharge, { pixId: args.pixId });
     if (!charge) throw new Error("Cobrança não encontrada");
     if (charge.status === "PAID") return { status: "PAID" };
@@ -201,8 +212,10 @@ export const pixStatus = action({
 
 // Sandbox apenas: simula o pagamento (botão de teste e E2E).
 export const pixSimulate = action({
-  args: { pixId: v.string() },
-  handler: async (ctx, args): Promise<{ status: string }> => {
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), pixId: v.string() },
+  handler: async (ctx, { token, secret, ...args }): Promise<{ status: string }> => {
+    await ctx.runQuery(internal.access.authorize, { token, secret, scope: args });
     const charge = await ctx.runQuery(internal.billing.getPixCharge, { pixId: args.pixId });
     if (!charge) throw new Error("Cobrança não encontrada");
     await simulatePixPayment(args.pixId);

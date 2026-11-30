@@ -2,6 +2,23 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
 export default defineSchema({
+  aiRateLimits: defineTable({
+    profileId: v.id("profiles"), window: v.string(), count: v.number(),
+  }).index("by_profile_window", ["profileId", "window"]),
+
+  aiUsage: defineTable({
+    profileId: v.id("profiles"), requestId: v.string(), feature: v.string(),
+    provider: v.string(), model: v.string(), inputTokens: v.number(), outputTokens: v.number(),
+    cachedInputTokens: v.number(), reported: v.boolean(), estimatedUsd: v.optional(v.number()), createdAt: v.number(),
+  }).index("by_profile", ["profileId"]).index("by_request", ["requestId"]),
+
+  documentAudit: defineTable({
+    profileId: v.id("profiles"),
+    documentId: v.id("documents"),
+    operation: v.string(),
+    createdAt: v.number(),
+  }).index("by_profile", ["profileId"]),
+
   opportunities: defineTable({
     source: v.string(),
     sourceName: v.string(),

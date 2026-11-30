@@ -73,13 +73,15 @@ export const discoverBlocked = internalAction({
 // editais — casas de show, festivais, marcas, escolas. Pública (chamada pela UI).
 export const prospectLeads = action({
   args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()),
     profileId: v.id("profiles"),
     leadType: v.string(),
     niche: v.string(),
     city: v.string(),
     uf: v.optional(v.string()),
   },
-  handler: async (ctx, args): Promise<{ found: number; upserted: number; error?: string; limit?: boolean }> => {
+  handler: async (ctx, { token, secret, ...args }): Promise<{ found: number; upserted: number; error?: string; limit?: boolean }> => {
+    await ctx.runQuery(internal.access.authorize, { token, secret, scope: args });
     const q = (await ctx.runMutation(internal.usage.consumeInternal, { profileId: args.profileId, kind: "prospect" })) as { ok: boolean; limit: number };
     if (!q.ok) return { found: 0, upserted: 0, limit: true, error: `limite do plano: ${q.limit} prospecção(ões) por mês` };
     try {
@@ -108,8 +110,10 @@ export const prospectLeads = action({
 
 /** Fonte da fonte: contratantes que compram show dos artistas de uma agência viram leads. */
 export const mapAgency = action({
-  args: { profileId: v.id("profiles"), agency: v.string(), niche: v.string(), region: v.optional(v.string()) },
-  handler: async (ctx, args): Promise<{ artists: string[]; found: number; upserted: number; error?: string; limit?: boolean }> => {
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), profileId: v.id("profiles"), agency: v.string(), niche: v.string(), region: v.optional(v.string()) },
+  handler: async (ctx, { token, secret, ...args }): Promise<{ artists: string[]; found: number; upserted: number; error?: string; limit?: boolean }> => {
+    await ctx.runQuery(internal.access.authorize, { token, secret, scope: args });
     const q = (await ctx.runMutation(internal.usage.consumeInternal, { profileId: args.profileId, kind: "agency_map" })) as { ok: boolean; limit: number };
     if (!q.ok) return { artists: [], found: 0, upserted: 0, limit: true, error: q.limit ? `limite do plano: ${q.limit} por mês` : "o plano grátis não inclui mapear agência" };
     try {

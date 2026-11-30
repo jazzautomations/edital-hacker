@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { ConvexHttpClient } from "convex/browser";
+import { ConvexHttpClient } from "@/lib/serverConvex";
 import { api } from "@/convex/_generated/api";
 import { chat } from "@/lib/llm";
 import { contextBlock, runCoachTool, scrubInternal } from "@/lib/coach";
+import { usageObserver } from "@/lib/usageObserver";
 
 // Primeira mensagem do coach, logo depois do onboarding: diagnóstico com o que
 // ele descobriu do artista + editais que combinam + o que falta + 1º passo.
@@ -30,7 +31,7 @@ export async function POST(req: Request) {
         role: "user",
         content: `${contextBlock(ctx)}\n\nRADAR AGORA:\n${radar.slice(0, 2500)}\n\nDOCUMENTOS NO COFRE: ${docs.length ? docs.join(", ") : "nenhum"}`,
       },
-    ]);
+    ], usageObserver(convex, profile._id, "coach_welcome"));
   } catch (e) {
     console.error("[boas-vindas]", e);
   }

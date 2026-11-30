@@ -1,3 +1,4 @@
+import { assertOwned } from "./access";
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 
@@ -12,8 +13,10 @@ export const STAGES = [
 ] as const;
 
 export const listForProfile = query({
-  args: { profileId: v.id("profiles") },
-  handler: async (ctx, args) => {
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), profileId: v.id("profiles") },
+  handler: async (ctx, { token, secret, ...args }) => {
+    await assertOwned(ctx, { token, secret }, args);
     const items = await ctx.db
       .query("pipelineItems")
       .withIndex("by_profile", (q) => q.eq("profileId", args.profileId))
@@ -27,11 +30,13 @@ export const listForProfile = query({
 
 export const add = mutation({
   args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()),
     profileId: v.id("profiles"),
     opportunityId: v.id("opportunities"),
     stage: v.optional(v.string()),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, { token, secret, ...args }) => {
+    await assertOwned(ctx, { token, secret }, args);
     const existing = await ctx.db
       .query("pipelineItems")
       .withIndex("by_profile_opp", (q) =>
@@ -49,19 +54,23 @@ export const add = mutation({
 });
 
 export const move = mutation({
-  args: { id: v.id("pipelineItems"), stage: v.string() },
-  handler: async (ctx, args) => {
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), id: v.id("pipelineItems"), stage: v.string() },
+  handler: async (ctx, { token, secret, ...args }) => {
+    await assertOwned(ctx, { token, secret }, args);
     await ctx.db.patch(args.id, { stage: args.stage, updatedAt: Date.now() });
   },
 });
 
 export const setSabatinaResult = mutation({
   args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()),
     id: v.id("pipelineItems"),
     sabatinaScore: v.number(),
     sabatinaSummary: v.string(),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, { token, secret, ...args }) => {
+    await assertOwned(ctx, { token, secret }, args);
     await ctx.db.patch(args.id, {
       sabatinaScore: args.sabatinaScore,
       sabatinaSummary: args.sabatinaSummary,
@@ -71,8 +80,10 @@ export const setSabatinaResult = mutation({
 });
 
 export const remove = mutation({
-  args: { id: v.id("pipelineItems") },
-  handler: async (ctx, args) => {
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), id: v.id("pipelineItems") },
+  handler: async (ctx, { token, secret, ...args }) => {
+    await assertOwned(ctx, { token, secret }, args);
     await ctx.db.delete(args.id);
   },
 });

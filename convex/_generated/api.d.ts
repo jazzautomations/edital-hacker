@@ -8,14 +8,17 @@
  * @module
  */
 
+import type * as access from "../access.js";
 import type * as activity from "../activity.js";
 import type * as alerts from "../alerts.js";
 import type * as auth from "../auth.js";
 import type * as billing from "../billing.js";
 import type * as contacts from "../contacts.js";
+import type * as costs from "../costs.js";
 import type * as crons from "../crons.js";
 import type * as digest from "../digest.js";
 import type * as discover from "../discover.js";
+import type * as documentHttp from "../documentHttp.js";
 import type * as documents from "../documents.js";
 import type * as dossier from "../dossier.js";
 import type * as enrich from "../enrich.js";
@@ -46,14 +49,17 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  access: typeof access;
   activity: typeof activity;
   alerts: typeof alerts;
   auth: typeof auth;
   billing: typeof billing;
   contacts: typeof contacts;
+  costs: typeof costs;
   crons: typeof crons;
   digest: typeof digest;
   discover: typeof discover;
+  documentHttp: typeof documentHttp;
   documents: typeof documents;
   dossier: typeof dossier;
   enrich: typeof enrich;

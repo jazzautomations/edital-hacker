@@ -88,6 +88,18 @@ export const voiceEnd = mutation({
   },
 });
 
+/** Prevent one artist from reading/stopping a different artist's agent by ID. */
+export const ownsVoiceSession = query({
+  args: { token: v.string(), agentId: v.string() },
+  handler: async (ctx, { token, agentId }) => {
+    const email = await emailOfSession(ctx, token);
+    if (!email) return false;
+    const session = await ctx.db.query("voiceSessions").withIndex("by_agent", q => q.eq("agentId", agentId)).unique();
+    const profile = session ? await ctx.db.get(session.profileId) : null;
+    return Boolean(profile && profile.email === email);
+  },
+});
+
 // ───────── tela: quanto já usou ─────────
 
 export const mine = query({

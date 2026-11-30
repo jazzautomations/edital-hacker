@@ -68,7 +68,7 @@ export const run = internalAction({
       }
 
       // 2) Pipeline items com prazo ≤3 dias → lembrete (dedup por kind)
-      const items = await ctx.runQuery(api.pipeline.listForProfile, { profileId: profile._id });
+      const items = await ctx.runQuery(api.pipeline.listForProfile, { secret: process.env.NOTIFY_SECRET ?? "", profileId: profile._id });
       const urgent = items.filter(
         (i: any) => i.opportunity?.registrationTo && i.opportunity.registrationTo <= in3d &&
           ["interessado", "descoberta"].includes(i.stage)
@@ -108,7 +108,7 @@ export const run = internalAction({
       }
 
       // 3) Documentos vencendo em ≤30 dias
-      const expiring = await ctx.runQuery(api.documents.expiringDocs, {
+      const expiring = await ctx.runQuery(api.documents.expiringDocs, { secret: process.env.NOTIFY_SECRET ?? "",
         profileId: profile._id, withinDays: 30,
       });
       if (expiring.length > 0) {

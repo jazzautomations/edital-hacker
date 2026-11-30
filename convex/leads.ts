@@ -1,14 +1,19 @@
+import { assertOwned } from "./access";
 import { v } from "convex/values";
 import { internalMutation, mutation, query } from "./_generated/server";
 import { AGENCY_SEED } from "../lib/agencySeed";
 
 export const listForProfile = query({
-  args: { profileId: v.id("profiles") },
-  handler: async (ctx, args) =>
-    await ctx.db
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), profileId: v.id("profiles") },
+  handler: async (ctx, { token, secret, ...args }) =>
+    {
+    await assertOwned(ctx, { token, secret }, args);
+    return await ctx.db
       .query("leads")
       .withIndex("by_profile", (q) => q.eq("profileId", args.profileId))
-      .collect(),
+      .collect();
+  },
 });
 
 export const upsert = internalMutation({
@@ -56,8 +61,10 @@ export const upsert = internalMutation({
 });
 
 export const setStatus = mutation({
-  args: { id: v.id("leads"), status: v.string() },
-  handler: async (ctx, args) => {
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), id: v.id("leads"), status: v.string() },
+  handler: async (ctx, { token, secret, ...args }) => {
+    await assertOwned(ctx, { token, secret }, args);
     await ctx.db.patch(args.id, { status: args.status, updatedAt: Date.now() });
     if (args.status === "fechado") {
       const lead = await ctx.db.get(args.id);
@@ -86,8 +93,10 @@ export const setStatus = mutation({
 // Planta o mapa verificado de agências + showcases no funil do perfil.
 // Dedupe por nome; devolve quantos entraram de fato.
 export const seedMapa = mutation({
-  args: { profileId: v.id("profiles") },
-  handler: async (ctx, args) => {
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), profileId: v.id("profiles") },
+  handler: async (ctx, { token, secret, ...args }) => {
+    await assertOwned(ctx, { token, secret }, args);
     const existing = await ctx.db
       .query("leads")
       .withIndex("by_profile", (q) => q.eq("profileId", args.profileId))
@@ -125,13 +134,19 @@ export const setDossier = internalMutation({
 });
 
 export const setNotes = mutation({
-  args: { id: v.id("leads"), notes: v.string() },
-  handler: async (ctx, args) => {
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), id: v.id("leads"), notes: v.string() },
+  handler: async (ctx, { token, secret, ...args }) => {
+    await assertOwned(ctx, { token, secret }, args);
     await ctx.db.patch(args.id, { notes: args.notes, updatedAt: Date.now() });
   },
 });
 
 export const remove = mutation({
-  args: { id: v.id("leads") },
-  handler: async (ctx, args) => await ctx.db.delete(args.id),
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), id: v.id("leads") },
+  handler: async (ctx, { token, secret, ...args }) => {
+    await assertOwned(ctx, { token, secret }, args);
+    return await ctx.db.delete(args.id);
+  },
 });

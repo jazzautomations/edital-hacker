@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createHmac } from "crypto";
-import { ConvexHttpClient } from "convex/browser";
+import { ConvexHttpClient } from "@/lib/serverConvex";
 import { api } from "@/convex/_generated/api";
 import { jsonChat, llmConfigured } from "@/lib/llm";
 

@@ -123,10 +123,10 @@ export const deleteAccount = mutation({
       const id = profile._id;
       const docs = await ctx.db.query("documents").withIndex("by_profile", (q) => q.eq("profileId", id)).collect();
       for (const d of docs) {
-        if (d.storageId) await ctx.storage.delete(d.storageId).catch(() => {});
+        if (d.storageId) await ctx.storage.delete(d.storageId);
         await ctx.db.delete(d._id);
       }
-      const byProfile = ["pipelineItems", "contacts", "sabatinaSessions", "subscriptions", "leads", "agentActivity", "gigs", "riders", "coachMessages", "expenses"] as const;
+      const byProfile = ["pipelineItems", "contacts", "sabatinaSessions", "subscriptions", "leads", "agentActivity", "gigs", "riders", "coachMessages", "expenses", "aiUsage", "documentAudit"] as const;
       for (const table of byProfile) {
         const rows = await ctx.db.query(table).withIndex("by_profile", (q: any) => q.eq("profileId", id)).collect();
         for (const r of rows) await ctx.db.delete(r._id);
@@ -154,6 +154,14 @@ export const deleteAccount = mutation({
       }
       const pend = await ctx.db.query("pendingActions").withIndex("by_profile", (q) => q.eq("profileId", id)).collect();
       for (const r of pend) await ctx.db.delete(r._id);
+      const rates = await ctx.db.query("aiRateLimits").withIndex("by_profile_window", q => q.eq("profileId", id)).collect();
+      for (const r of rates) await ctx.db.delete(r._id);
+      const voiceSessions = await ctx.db.query("voiceSessions").collect();
+      for (const r of voiceSessions) if (r.profileId === id) await ctx.db.delete(r._id);
+      for (const table of ["usage", "credits"] as const) {
+        const rows = await ctx.db.query(table).collect();
+        for (const r of rows) if (r.profileId === id) await ctx.db.delete(r._id);
+      }
       const pix = await ctx.db.query("pixCharges").collect();
       for (const r of pix) if (r.profileId === id) await ctx.db.delete(r._id);
       await ctx.db.delete(id);

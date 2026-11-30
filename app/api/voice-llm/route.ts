@@ -1,9 +1,10 @@
 import { after } from "next/server";
-import { ConvexHttpClient } from "convex/browser";
+import { ConvexHttpClient } from "@/lib/serverConvex";
 import { api } from "@/convex/_generated/api";
 import { chatWithTools } from "@/lib/llm";
 import { COACH_TOOLS, runCoachTool, scrubInternal } from "@/lib/coach";
 import { verifyParts } from "@/lib/sign";
+import { usageObserver } from "@/lib/usageObserver";
 
 // Cérebro da voz. A Agora (ASR + TTS) chama aqui como se fosse a OpenAI
 // (llm.url) e nós rodamos o MESMO agente do coach de texto, com as tools
@@ -72,7 +73,8 @@ export async function POST(req: Request) {
             if (spoke) return;
             spoke = true;
             send(`${said?.trim() || FILLER[names[0]] || "Só um instante, já faço isso."} `);
-          }
+          },
+          usageObserver(convex, profile._id, "coach_voice_llm")
         );
         const final = scrubInternal(reply || (actionsRun.length ? actionsRun.map((a) => a.result).join(" ") : ""))
           // na voz, rota vira nome de tela

@@ -22,6 +22,7 @@ Só afirme o que estiver no material; se algo não apareceu, diga "não achei". 
 // e escreve no doc-alvo — sem acesso a dados além do alvo informado.
 export const research = action({
   args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()),
     targetType: v.union(v.literal("lead"), v.literal("opportunity")),
     id: v.string(), // id do doc (generic pra aceitar ambas tabelas)
     profileId: v.id("profiles"),
@@ -32,7 +33,8 @@ export const research = action({
     sourceUrl: v.optional(v.string()),
     hint: v.optional(v.string()), // contexto do artista
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, { token, secret, ...args }) => {
+    await ctx.runQuery(internal.access.authorize, { token, secret, scope: args });
     // Firecrawl bloqueia Instagram/TikTok — Sympla expõe agenda+produtora+preço.
     const queries =
       args.targetType === "lead"
@@ -93,12 +95,12 @@ ${chunks.join("\n\n---\n\n")}`,
           `Extraia PESSOAS FÍSICAS nomeadas que programam/curam/agendam o alvo (curador, booker, produtor, direção artística, programador). Só o que estiver explícito no material — nunca invente nome nem email. Responda SÓ JSON {"people":[{"name","role","email","phone"}]} ou {"people":[]}.`,
           chunks.join("\n\n").slice(0, 10000)
         );
-        const existing = (await ctx.runQuery(api.contacts.listForProfile, {
+        const existing = (await ctx.runQuery(api.contacts.listForProfile, { secret: process.env.NOTIFY_SECRET ?? "",
           profileId: args.profileId,
         })) as any[];
         for (const p of (people?.people ?? []).slice(0, 4)) {
           if (!p.name || existing.some((e) => e.name?.toLowerCase() === p.name.toLowerCase())) continue;
-          await ctx.runMutation(api.contacts.add, {
+          await ctx.runMutation(api.contacts.add, { secret: process.env.NOTIFY_SECRET ?? "",
             profileId: args.profileId,
             name: p.name,
             role: p.role,

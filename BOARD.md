@@ -123,6 +123,13 @@ Ordem: **rascunho no painel (destrava keys grátis)** → keys+convex env → E2
 
 ## Fazendo
 
+### [S001] Proteção de dados e custos do coach — Codex (30/11)
+- Spec: `specs/002-security-costs/spec.md`.
+- Corrigir titularidade em APIs privadas, entrega autenticada de arquivos e registrar tokens para estimativa de custos.
+- Precificação: levantar custos e cenários; aguarda decisão comercial do usuário.
+- Verificação: 22 testes sintéticos, TypeScript e build Webpack passaram; upload/download reais em dev com duas contas temporárias passaram (contas removidas, sem chamada de IA).
+- Rollout: publicar frontend/backend coordenados e revogar URLs antigas dos arquivos; valores de checkout permanecem atuais.
+
 <!-- cartões em execução -->
 
 ## Pronto (aguardando merge)

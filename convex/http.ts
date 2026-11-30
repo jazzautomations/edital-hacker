@@ -1,8 +1,14 @@
 import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
 import { internal } from "./_generated/api";
+import * as documentHttp from "./documentHttp";
 
 const http = httpRouter();
+
+http.route({ path: "/documents/upload", method: "POST", handler: documentHttp.upload });
+http.route({ path: "/documents/download", method: "POST", handler: documentHttp.download });
+http.route({ path: "/documents/upload", method: "OPTIONS", handler: documentHttp.options });
+http.route({ path: "/documents/download", method: "OPTIONS", handler: documentHttp.options });
 
 // Webhook AbacatePay — URL: https://<deployment>.convex.site/webhooks/abacatepay?webhookSecret=...
 // O segredo vai na query string da URL cadastrada no painel.

@@ -1,3 +1,4 @@
+import { assertOwned } from "./access";
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 
@@ -9,16 +10,21 @@ const MEMBER = v.object({
 const INPUT = v.object({ channel: v.number(), source: v.string(), mic: v.string() });
 
 export const listForProfile = query({
-  args: { profileId: v.id("profiles") },
-  handler: async (ctx, args) =>
-    await ctx.db
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), profileId: v.id("profiles") },
+  handler: async (ctx, { token, secret, ...args }) =>
+    {
+    await assertOwned(ctx, { token, secret }, args);
+    return await ctx.db
       .query("riders")
       .withIndex("by_profile", (q) => q.eq("profileId", args.profileId))
-      .collect(),
+      .collect();
+  },
 });
 
 export const upsert = mutation({
   args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()),
     id: v.optional(v.id("riders")),
     profileId: v.id("profiles"),
     name: v.string(),
@@ -31,7 +37,8 @@ export const upsert = mutation({
     hospitality: v.optional(v.string()),
     notes: v.optional(v.string()),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, { token, secret, ...args }) => {
+    await assertOwned(ctx, { token, secret }, args);
     const { id, ...data } = args;
     if (id) {
       await ctx.db.patch(id, { ...data, updatedAt: Date.now() });
@@ -42,8 +49,10 @@ export const upsert = mutation({
 });
 
 export const remove = mutation({
-  args: { id: v.id("riders") },
-  handler: async (ctx, args) => {
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), id: v.id("riders") },
+  handler: async (ctx, { token, secret, ...args }) => {
+    await assertOwned(ctx, { token, secret }, args);
     await ctx.db.delete(args.id);
   },
 });
@@ -51,8 +60,10 @@ export const remove = mutation({
 // Contexto total do coach — o "RAG" do artista: tudo que o Manager sabe
 // sobre a carreira dele, num payload só pro system prompt.
 export const coachContext = query({
-  args: { profileId: v.id("profiles") },
-  handler: async (ctx, args) => {
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), profileId: v.id("profiles") },
+  handler: async (ctx, { token, secret, ...args }) => {
+    await assertOwned(ctx, { token, secret }, args);
     const [profile, pipeline, leads, gigs, docs, riders, sessions, contacts] = await Promise.all([
       ctx.db.get(args.profileId),
       ctx.db.query("pipelineItems").withIndex("by_profile", (q) => q.eq("profileId", args.profileId)).collect(),
@@ -71,7 +82,7 @@ export const coachContext = query({
     return {
       profile,
       pipeline: pipeline.map((i, n) => ({ ...i, opportunity: opps[n] })),
-      leads, gigs, docs, riders, contacts,
+      leads, gigs, docs: docs.map(({ storageId, ...doc }) => ({ ...doc, hasFile: Boolean(storageId) })), riders, contacts,
       sabatinas: sessions.filter((s) => s.verdict).map((s) => ({
         score: s.verdict!.score, summary: s.verdict!.summary, at: s.createdAt,
       })),
@@ -81,8 +92,10 @@ export const coachContext = query({
 });
 
 export const addMessage = mutation({
-  args: { profileId: v.id("profiles"), role: v.string(), text: v.string() },
-  handler: async (ctx, args) => {
+  args: {
+    token: v.optional(v.string()), secret: v.optional(v.string()), profileId: v.id("profiles"), role: v.string(), text: v.string() },
+  handler: async (ctx, { token, secret, ...args }) => {
+    await assertOwned(ctx, { token, secret }, args);
     return await ctx.db.insert("coachMessages", { ...args, createdAt: Date.now() });
   },
 });

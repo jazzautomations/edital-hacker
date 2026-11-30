@@ -1,6 +1,7 @@
 // LLM provider-agnóstico via API OpenAI-compatível (chat completions).
 // Funciona com OpenAI, DeepSeek, OpenRouter, Groq, Azure — qualquer endpoint
 // que fale /v1/chat/completions. Config: LLM_API_KEY, LLM_BASE_URL, LLM_MODEL.
+import { tokenUsage, type UsageObserver } from "./aiCosts";
 
 export const SABATINA_SYSTEM = `Você é um parecerista experiente de bancas de editais culturais brasileiros (Rouanet/Salic, PNAB, ProAC, Funcultura, editais municipais). Você já avaliou centenas de propostas e sabe que a banca real é DOIS funis, não um:
 
@@ -145,7 +146,7 @@ export function providers(): Provider[] {
 const RETRYABLE = new Set([400, 401, 402, 403, 404, 408, 413, 422, 429, 500, 502, 503, 504]);
 
 /** POST /chat/completions com fallback entre provedores. Devolve o Response ok. */
-export async function completions(body: Record<string, unknown>, timeoutMs = 15000, pin?: string): Promise<Response & { provider?: string }> {
+export async function completions(body: Record<string, unknown>, timeoutMs = 15000, pin?: string): Promise<Response & { provider?: string; requestedModel?: string }> {
   // pin: no meio de um loop de tools, a conversa fica no mesmo provedor
   // (o Gemini exige a thought_signature que só ele gerou).
   const all = providers();
@@ -166,8 +167,9 @@ export async function completions(body: Record<string, unknown>, timeoutMs = 150
         body: JSON.stringify({ ...body, model: p.model }),
         signal: AbortSignal.timeout(timeoutMs),
       });
-      if (res.ok) return Object.assign(res, { provider: p.name });
-      lastErr = `${p.name} HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`;
+      if (res.ok) return Object.assign(res, { provider: p.name, requestedModel: p.model });
+      // Provider error bodies may echo submitted text. Keep only status metadata.
+      lastErr = `${p.name} HTTP ${res.status}`;
       if (!RETRYABLE.has(res.status)) break;
     } catch (err) {
       lastErr = `${p.name}: ${String(err).slice(0, 200)}`;
@@ -182,7 +184,7 @@ export function llmConfigured(): boolean {
 }
 
 /** Chamada não-streaming (sabatina texto, enrich). */
-export async function chat(messages: { role: string; content: string }[]): Promise<string> {
+export async function chat(messages: { role: string; content: string }[], onUsage?: UsageObserver): Promise<string> {
   // Gemini (OpenAI-compat) rejeita conversa só com "system" ("contents is not
   // specified") — era o 500 do 1º turno da sabatina. Garante um turno de usuário.
   if (!messages.some((m) => m.role !== "system")) {
@@ -190,6 +192,7 @@ export async function chat(messages: { role: string; content: string }[]): Promi
   }
   const res = await completions({ messages, temperature: 0.4 });
   const json = await res.json();
+  await onUsage?.(tokenUsage(json, res.provider ?? "unknown", res.requestedModel ?? "unknown"));
   return json.choices?.[0]?.message?.content ?? "";
 }
 
@@ -211,7 +214,8 @@ export async function chatWithTools(
   messages: { role: string; content?: string | null; [k: string]: unknown }[],
   tools: ToolDef[],
   exec: (call: ToolCall) => Promise<string>,
-  onToolStart?: (names: string[], said: string | null) => void
+  onToolStart?: (names: string[], said: string | null) => void,
+  onUsage?: UsageObserver
 ): Promise<{ reply: string; actionsRun: { name: string; result: string }[] }> {
   const actionsRun: { name: string; result: string }[] = [];
   const msgs: any[] = [...messages];
@@ -219,7 +223,7 @@ export async function chatWithTools(
   let pin: string | undefined;
   for (let round = 0; round < 4; round++) {
     const body = { messages: msgs, temperature: 0.4, tools: tools.map((t) => ({ type: "function", function: t })) };
-    let res: Response & { provider?: string };
+    let res: Response & { provider?: string; requestedModel?: string };
     try {
       res = await completions(body, 15000, pin);
     } catch (e) {
@@ -230,7 +234,9 @@ export async function chatWithTools(
       res = await completions(body);
     }
     pin = res.provider;
-    const msg = (await res.json()).choices?.[0]?.message;
+    const payload = await res.json();
+    await onUsage?.(tokenUsage(payload, res.provider ?? "unknown", res.requestedModel ?? "unknown"));
+    const msg = payload.choices?.[0]?.message;
     if (!msg) break;
 
     const calls = msg.tool_calls ?? [];
@@ -275,12 +281,13 @@ export async function jsonChat<T = any>(system: string, user: string): Promise<T
 
 export async function sabatinaTurn(
   ctx: SabatinaContext,
-  history: ChatTurn[]
+  history: ChatTurn[],
+  onUsage?: UsageObserver
 ): Promise<SabatinaReply> {
   const text = await chat([
     { role: "system", content: `${SABATINA_SYSTEM}\n\n${contextBlock(ctx)}\n\nComece a sabatina.` },
     ...history.map((t) => ({ role: t.role === "model" ? "assistant" : "user", content: t.text })),
-  ]);
+  ], onUsage);
 
   const jsonMatch = text.match(/\{[\s\S]*"done"\s*:\s*true[\s\S]*\}/);
   if (jsonMatch) {

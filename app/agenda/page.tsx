@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery } from "convex/react";
+import { useMutation, useQuery } from "@/lib/privateConvex";
 import { api } from "@/convex/_generated/api";
 import Link from "next/link";
 import { useState } from "react";

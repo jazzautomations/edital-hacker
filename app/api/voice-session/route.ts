@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { RtcRole, RtcTokenBuilder } from "agora-token";
 import { signParts } from "@/lib/sign";
-import { ConvexHttpClient } from "convex/browser";
+import { ConvexHttpClient } from "@/lib/serverConvex";
 import { api } from "@/convex/_generated/api";
 import { SABATINA_SYSTEM, contextBlock, type SabatinaContext } from "@/lib/llm";
 import {
@@ -230,6 +230,11 @@ export async function DELETE(req: Request) {
     mode?: string;
     opportunityId?: string;
   };
+  if (!token) return NextResponse.json({ error: "sessão inválida" }, { status: 401 });
+  const ownerClient = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
+  if (!await ownerClient.query(api.usage.ownsVoiceSession, { token, agentId })) {
+    return NextResponse.json({ error: "acesso negado" }, { status: 403 });
+  }
   const auth = { Authorization: `Basic ${Buffer.from(`${customerId}:${customerSecret}`).toString("base64")}` };
 
   let saved = false;
