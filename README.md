@@ -64,6 +64,10 @@ npm run dev
 - Entrada por código no e-mail; no banco ficam só hashes do código e da sessão.
 - O perfil só é entregue pra sessão válida. O press kit público mostra só o que
   o artista expõe pra contratante.
+- Documentos, conversas, contatos e cachês conferem titularidade no backend.
+  O cofre exige sessão em cada download, sem publicar URLs diretas dos arquivos.
+- O armazenamento do Convex usa criptografia em repouso e em trânsito; não é
+  criptografia ponta a ponta. O conteúdo dos arquivos do cofre não é enviado à IA.
 - Retornos de serviços externos (agente de voz, webhooks) são assinados.
 - O usuário apaga cada documento e a conta inteira pelo próprio app.
 - Detalhes em [/privacidade](https://editalhacker.jazzautomations.com.br/privacidade).

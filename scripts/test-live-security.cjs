@@ -5,8 +5,9 @@ const { makeFunctionReference } = require('convex/server');
 const { PDFDocument } = require('pdf-lib');
 const { createHash } = require('node:crypto');
 process.loadEnvFile('.env.local');
-const client = new ConvexHttpClient(process.env.SECURITY_TEST_CONVEX_URL || process.env.NEXT_PUBLIC_CONVEX_URL);
-const serverSecret = process.env.SECURITY_TEST_SECRET || process.env.NOTIFY_SECRET;
+const isProd = process.argv.includes('--prod');
+const client = new ConvexHttpClient(isProd ? 'https://greedy-curlew-394.convex.cloud' : process.env.SECURITY_TEST_CONVEX_URL || process.env.NEXT_PUBLIC_CONVEX_URL);
+const serverSecret = isProd ? require('node:child_process').execFileSync('node_modules/.bin/convex',['env','get','NOTIFY_SECRET','--prod'],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim() : process.env.SECURITY_TEST_SECRET || process.env.NOTIFY_SECRET;
 const site = client.url.replace('.convex.cloud', '.convex.site');
 const ref = makeFunctionReference;
 const accounts = [];
@@ -38,6 +39,11 @@ let stage = 'start';
   assert.equal(docs.length,1);assert.equal(docs[0]._id,id);assert.equal(docs[0].profileId,a.id);assert.equal(docs[0].hasFile,true);
   assert(!('url' in docs[0]));assert(!('storageId' in docs[0]));
   console.log('PASS real upload binds session owner and hides storage capability');
+  if(process.argv.includes('--browser')) {
+    stage='browser owner session and download';
+    const output=require('node:child_process').execFileSync('python3',['scripts/test-documents-ui.py'],{input:JSON.stringify({token:a.token}),encoding:'utf8',stdio:['pipe','pipe','pipe']});
+    console.log(output.trim());
+  }
   const download=token=>fetch(site+'/documents/download',{method:'POST',headers:{...(token?{Authorization:'Bearer '+token}:{}),'Content-Type':'application/json',Origin:'https://editalhacker.jazzautomations.com.br'},body:JSON.stringify({id})});
   stage='check real download access and bytes';
   assert.equal((await download()).status,401);assert.equal((await download(b.token)).status,403);

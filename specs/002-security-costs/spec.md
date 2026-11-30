@@ -20,3 +20,13 @@ Dono: Codex. Equipe e vídeo continuam Felipe + Bebé; geração sintética inte
 - https://www.convex.dev/security
 - https://docs.convex.dev/file-storage/serve-files
 - Tarifas de modelos/provedores verificadas em fontes oficiais na análise de custos.
+
+## Evidência final
+
+- 22 testes sintéticos (um deles cobre as 46 funções protegidas), TypeScript e build de produção com Webpack passaram.
+- Build padrão Turbopack bloqueado por abertura de socket no ambiente local; build da Vercel também passou.
+- Dev e produção: duas contas fictícias, PDF válido, upload autenticado, bloqueio de outra conta, igualdade SHA-256 do download e exclusão apenas pelo titular.
+- Navegador em produção: sessão do titular lista o documento privado e baixa `synthetic.pdf`; captura `/tmp/manager-documents-ui.png`.
+- Contas e arquivos temporários removidos. Sem chamadas de IA ou mensagens nos testes.
+- Frontend e backend publicados em 30/11. Migração interna de URLs antigas: 0 arquivos existentes, 0 ausentes.
+- Custo por rodada de IA passa a ser registrado; gasto histórico, ferramentas adicionais e faturas de terceiros não foram apresentados como medidos.

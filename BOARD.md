@@ -128,7 +128,9 @@ Ordem: **rascunho no painel (destrava keys grátis)** → keys+convex env → E2
 - Corrigir titularidade em APIs privadas, entrega autenticada de arquivos e registrar tokens para estimativa de custos.
 - Precificação: levantar custos e cenários; aguarda decisão comercial do usuário.
 - Verificação: 22 testes sintéticos, TypeScript e build Webpack passaram; upload/download reais em dev com duas contas temporárias passaram (contas removidas, sem chamada de IA).
-- Rollout: publicar frontend/backend coordenados e revogar URLs antigas dos arquivos; valores de checkout permanecem atuais.
+- Rollout concluído: Convex prod `greedy-curlew-394` + Vercel `dpl_8WxFTtH5vh6sX7NxUV2vL4q95e6D`, domínio promovido. Teste de produção com duas contas fictícias e PDF passou, inclusive navegador; contas removidas.
+- Migração de URLs antigas executada: 0 arquivos existentes para rotacionar, 0 ausentes. Cofre novo entrega downloads autenticados.
+- Valores de checkout permanecem atuais; proposta comercial local em `specs/002-security-costs/custos-e-precos.md` aguarda decisão.
 
 <!-- cartões em execução -->
 
