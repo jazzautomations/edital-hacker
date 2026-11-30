@@ -9,7 +9,7 @@ Manager
 
 ## RESUMO (1 frase)
 
-O empresário de IA do trabalhador da arte: radar com ~300 oportunidades reais (editais + gigs), sabatina de banca simulada, prospecção de shows, agenda de cachês e alertas — preparar, não escrever. R$49/mês, menos que a comissão de um show.
+O empresário de IA do trabalhador da arte: radar com ~300 oportunidades reais (editais + gigs), sabatina de banca simulada, prospecção de shows, agenda de cachês e alertas — preparar, não escrever. R$99/mês ou R$990/ano, menos que a comissão de um show.
 
 ## DESCRIÇÃO
 
@@ -29,9 +29,9 @@ O que faz hoje, ao vivo na demo:
 
 5. **Coach executável** — o artista conversa em português normal ("anota que sexta toco no Bar do Zé por R$ 1.500") e o Manager executa na agenda, no funil, nos alertas.
 
-**Stack**: Next.js 16 + Convex (banco, realtime, rotinas agendadas) · LLM com fallback entre provedores (Gemini → Groq → OpenAI) · Agora Conversational AI (voz) · Firecrawl (scrape + monitoring de editais e prospecção) · Resend (e-mail) · AbacatePay (Pix real — R$ 9,90 a sabatina avulsa e assinatura, webhook idempotente) · WorkOS AuthKit · Nvoip (SMS, torpedo de voz e WhatsApp).
+**Stack**: Next.js 16 + Convex (banco, realtime, rotinas agendadas) · LLM com fallback entre provedores (Gemini → Groq → OpenAI) · Agora Conversational AI (voz) · Firecrawl (scrape + monitoring de editais e prospecção) · Resend (e-mail) · AbacatePay (Pix real — R$ 50 a sabatina avulsa e assinatura, webhook idempotente) · WorkOS AuthKit · Nvoip (SMS, torpedo de voz e WhatsApp).
 
-**Negócio**: radar grátis, sabatina avulsa R$ 9,90 no Pix, assinatura R$ 49/mês — menos que a comissão de um único show. A lógica é a que qualquer mentor de carreira ensina (base organizada, audiência mapeada, venda no caixa, entrega orientada) — como software que o artista pode pagar. Escala de acesso ao que hoje custa metade do cachê.
+**Negócio**: radar grátis, sabatina avulsa R$ 50 no Pix, assinatura R$ 99/mês ou R$ 990/ano — menos que a comissão de um único show. A lógica é a que qualquer mentor de carreira ensina (base organizada, audiência mapeada, venda no caixa, entrega orientada) — como software que o artista pode pagar. Escala de acesso ao que hoje custa metade do cachê.
 
 Dados de demonstração sintéticos; só as oportunidades são reais. Repositório público criado em 05/nov/2026, após a abertura do evento — todo o código é novo.
 
@@ -53,7 +53,7 @@ Dados de demonstração sintéticos; só as oportunidades são reais. Repositór
 - ✅ Radar: 269 abertos, 37 com fit (musica·MG) — badges área/UF/MEI/contratação direta
 - ✅ Coach: responde com dados reais ("4 shows, R$12.300, R$8.800 a receber") + fila "pra resolver agora"
 - ✅ Sabatina: entrevista real → veredito **39/100 INABILITADA por formalidade** (residência Itatira) — cena honesta forte
-- ✅ Paywall: FREE_LIMIT=1 usado → Pix R$9,90 sandbox → simular pagamento → unlock confirmado
+- ✅ Paywall: FREE_LIMIT=1 usado → Pix R$50 sandbox → simular pagamento → unlock confirmado
 - ✅ Pipeline: 4 cards, banca 74/100 no Itapipoca, "R$1.160.000 em disputa"
 - ✅ Agenda: R$8.800 a receber · R$3.500 recebido · R$2.800 atrasado
 - ✅ Prospecção: 25 leads seedMapa (agências+feiras com contato e rapport)

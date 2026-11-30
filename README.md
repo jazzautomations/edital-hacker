@@ -39,8 +39,9 @@ cobra uma fração da comissão humana — via Pix.
 9. **Rider técnico, press kit público e relatório de prestação de contas** em
    PDF.
 
-Grátis: radar e a primeira sabatina. Depois, R$ 9,90 por edital no Pix ou
-plano mensal/anual. Sem comissão sobre cachê.
+Radar grátis. Sabatina avulsa por R$ 50 por edital. Assinatura Manager por
+R$ 99/mês ou R$ 990/ano (equivalente a R$ 82,50/mês), com os mesmos recursos e
+franquias mensais nos dois ciclos. Sem comissão sobre cachê.
 
 ## Stack
 

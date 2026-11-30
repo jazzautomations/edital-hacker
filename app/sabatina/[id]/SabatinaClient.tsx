@@ -13,6 +13,7 @@ import { useAuthEmail } from "@/lib/useAuth";
 import { useMyProfile } from "@/lib/useProfile";
 import VoiceSabatina from "@/components/VoiceSabatina";
 import { SignIn } from "@/components/SignIn";
+import { PRICING, priceBRL } from "@/lib/plans";
 import { Badge, Button, Card, Field, Input, LinkButton, Notice, Page, Select, Skeleton, Textarea, brl, dataCurta, diasAte } from "@/components/ui";
 
 interface Msg {
@@ -30,8 +31,6 @@ interface Verdict {
   documentalGate?: "pass" | "fail";
   criterionScores?: { criterion: string; score: number; note?: string }[];
 }
-
-const FREE_LIMIT = 1;
 
 export default function Sabatina({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -78,7 +77,6 @@ export default function Sabatina({ params }: { params: Promise<{ id: string }> }
     profile &&
     planStatus &&
     planStatus.plan === "free" &&
-    planStatus.sabatinaCount >= FREE_LIMIT &&
     !planStatus.unlockedOpportunityIds.includes(oppId as string);
 
   async function sendTurn(userText?: string) {
@@ -168,7 +166,7 @@ export default function Sabatina({ params }: { params: Promise<{ id: string }> }
     );
   }
 
-  if (!profile) return <SignIn profile={profile} title="Preparar minha inscrição" blurb="Entre para fazer sua sabatina e guardar o parecer na sua conta. A primeira é grátis." />;
+  if (!profile) return <SignIn profile={profile} title="Preparar minha inscrição" blurb="Entre para preparar sua proposta e guardar o parecer na sua conta. O radar é grátis; a sabatina pode ser avulsa ou pela assinatura." />;
 
   const v = viewOf(opp);
   const dias = prazoConfiavel(diasAte(opp.registrationTo));
@@ -259,7 +257,7 @@ export default function Sabatina({ params }: { params: Promise<{ id: string }> }
 
           {paywalled ? (
             <div className="mt-5 flex flex-col items-start gap-3">
-              <Notice tone="info">Tua sabatina grátis já foi usada. Destrava só este edital por R$ 9,90 no Pix, ou assina e sabatina todos.</Notice>
+              <Notice tone="info">Faça a sabatina deste edital por {priceBRL(PRICING.sabatinaCents)} no Pix, ou escolha a assinatura Manager para preparar vários editais.</Notice>
               <LinkButton href={`/assinatura?unlock=${oppId}`} size="lg">Destravar este edital</LinkButton>
             </div>
           ) : (

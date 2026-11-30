@@ -32,7 +32,7 @@ export default function Termos() {
 
       <H>Pagamento</H>
       <p className="mt-3">
-        O radar e a primeira sabatina são grátis. A sabatina avulsa e os planos são cobrados pela AbacatePay, por Pix ou cartão. Plano mensal ou anual renova sozinho e você cancela quando quiser, valendo até o fim do período pago. Não cobramos comissão sobre cachê nem sobre recurso de edital.
+        O radar é grátis. A sabatina avulsa é paga uma vez por edital, sem renovação. A assinatura Manager tem os mesmos recursos e franquias mensais na cobrança mensal ou anual; o anual é cobrado pelo valor total do ano. Os valores e meios disponíveis são informados antes do pagamento pela AbacatePay. A assinatura renova no ciclo escolhido e você pode cancelar a renovação, mantendo o acesso até o fim do período pago. Não cobramos comissão sobre cachê nem sobre recurso de edital.
       </p>
 
       <H>Uso justo</H>

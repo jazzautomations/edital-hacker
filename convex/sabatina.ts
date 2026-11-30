@@ -11,9 +11,8 @@ export const authorizeTurn = mutation({
     const profile = email ? await ctx.db.query("profiles").withIndex("by_email", q => q.eq("email", email)).unique() : null;
     if (!profile) return { ok: false as const, reason: "session" };
     if (profile.plan === "free") {
-      const sessions = await ctx.db.query("sabatinaSessions").withIndex("by_profile", q => q.eq("profileId", profile._id)).collect();
       const unlock = await ctx.db.query("unlockedEdits").withIndex("by_profile_opp", q => q.eq("profileId", profile._id).eq("opportunityId", opportunityId)).first();
-      if (sessions.some(s => s.verdict) && !unlock) return { ok: false as const, reason: "payment" };
+      if (!unlock) return { ok: false as const, reason: "payment" };
     }
     const window = new Date().toISOString().slice(0, 13);
     const quota = await ctx.db.query("aiRateLimits").withIndex("by_profile_window", q => q.eq("profileId", profile._id).eq("window", window)).unique();

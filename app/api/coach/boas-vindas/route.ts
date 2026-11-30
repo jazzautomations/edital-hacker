@@ -4,6 +4,7 @@ import { api } from "@/convex/_generated/api";
 import { chat } from "@/lib/llm";
 import { contextBlock, runCoachTool, scrubInternal } from "@/lib/coach";
 import { usageObserver } from "@/lib/usageObserver";
+import { planOf } from "@/lib/plans";
 
 // Primeira mensagem do coach, logo depois do onboarding: diagnóstico com o que
 // ele descobriu do artista + editais que combinam + o que falta + 1º passo.
@@ -14,6 +15,7 @@ export async function POST(req: Request) {
   const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
   const profile = (await convex.query(api.profiles.me, { token })) as any;
   if (!profile) return NextResponse.json({ error: "sessão inválida" }, { status: 401 });
+  if (planOf(profile.plan) === "free") return NextResponse.json({ reply: null });
   const ctx = (await convex.query(api.riders.coachContext, { profileId: profile._id })) as any;
   if (ctx?.history?.length) return NextResponse.json({ reply: null, existing: true });
 

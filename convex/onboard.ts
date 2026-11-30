@@ -3,6 +3,7 @@ import { internalAction, internalMutation } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { scrapeMarkdown, searchMarkdown } from "../lib/firecrawl";
 import { jsonChat } from "../lib/llm";
+import { planOf } from "../lib/plans";
 
 // Depois do onboarding: lê os links do artista e pesquisa o nome na web pra
 // o coach chegar sabendo quem ele é (estilo, trajetória, forças e lacunas pra edital).
@@ -11,7 +12,7 @@ export const study = internalAction({
   args: { profileId: v.id("profiles") },
   handler: async (ctx, { profileId }) => {
     const p = await ctx.runQuery(internal.profiles.getById, { id: profileId });
-    if (!p) return;
+    if (!p || planOf(p.plan) === "free") return;
     const parts: string[] = [];
     const sources: string[] = [];
     for (const url of (p.socialLinks ?? []).slice(0, 3)) {

@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   const quota = (await convex.mutation(api.usage.consumeFromServer, { secret: process.env.NOTIFY_SECRET ?? "", profileId: profile._id, kind: "coach_msg" })) as { ok: boolean; limit: number };
   if (!quota.ok) {
     return NextResponse.json(
-      { reply: `Tu usou as ${quota.limit} mensagens de hoje do teu plano. Amanhã zera, ou dá pra subir de plano em /assinatura e conversar à vontade.`, limit: true },
+      { reply: quota.limit ? `Tu usou as ${quota.limit} mensagens do coach neste mês. A franquia renova no próximo mês.` : "O coach faz parte da assinatura Manager. O radar continua grátis em /oportunidades. Conheça a assinatura em /assinatura.", limit: true },
       { status: 429 }
     );
   }

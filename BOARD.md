@@ -123,6 +123,10 @@ Ordem: **rascunho no painel (destrava keys grátis)** → keys+convex env → E2
 
 ## Fazendo
 
+### [P011] Oferta única mensal/anual — Codex (30/11)
+- Radar grátis, sabatina avulsa R$ 50, assinatura única com anual mais barato por mês.
+- Spec: `specs/003-pricing/spec.md`. Conferir catálogo e checkout antes de publicar.
+
 ### [S001] Proteção de dados e custos do coach — Codex (30/11)
 - Spec: `specs/002-security-costs/spec.md`.
 - Corrigir titularidade em APIs privadas, entrega autenticada de arquivos e registrar tokens para estimativa de custos.

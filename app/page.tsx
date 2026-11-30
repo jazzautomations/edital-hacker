@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_DESCRIPTION, SITE_URL, og } from "@/lib/site";
+import { PRICING, priceBRL, ANNUAL_MONTHLY_CENTS } from "@/lib/plans";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -14,7 +15,7 @@ const faq: Array<[string, string]> = [
   ],
   [
     "Quanto custa?",
-    "O radar de editais e a primeira sabatina são grátis. Depois, R$ 9,90 por edital no Pix, ou plano a partir de R$ 39,90 por mês no anual. Não cobramos comissão sobre cachê nem sobre recurso aprovado.",
+    `O radar de editais é grátis. A sabatina avulsa custa ${priceBRL(PRICING.sabatinaCents)} por edital. A assinatura Manager custa ${priceBRL(PRICING.monthlyCents)}/mês ou ${priceBRL(PRICING.annualCents)}/ano, equivalente a ${priceBRL(ANNUAL_MONTHLY_CENTS)}/mês. Os recursos são os mesmos nos dois ciclos. Sem comissão sobre cachê nem recurso aprovado.`,
   ],
   [
     "De onde vêm os editais?",
@@ -43,8 +44,9 @@ const jsonLd = {
       inLanguage: "pt-BR",
       offers: [
         { "@type": "Offer", name: "Grátis", price: "0", priceCurrency: "BRL" },
-        { "@type": "Offer", name: "Sabatina avulsa", price: "9.90", priceCurrency: "BRL" },
-        { "@type": "Offer", name: "Manager mensal", price: "49.90", priceCurrency: "BRL" },
+        { "@type": "Offer", name: "Sabatina avulsa por edital", price: (PRICING.sabatinaCents / 100).toFixed(2), priceCurrency: "BRL" },
+        { "@type": "Offer", name: "Manager mensal", price: (PRICING.monthlyCents / 100).toFixed(2), priceCurrency: "BRL" },
+        { "@type": "Offer", name: "Manager anual", price: (PRICING.annualCents / 100).toFixed(2), priceCurrency: "BRL" },
       ],
     },
     {
@@ -188,7 +190,7 @@ export default function Home() {
             </Link>
           </div>
           <p className="text-sm text-neutral-500">
-            Sabatina avulsa por R$ 9,90 no Pix · sem comissão sobre cachê
+            Radar grátis · sabatina por {priceBRL(PRICING.sabatinaCents)} por edital · sem comissão sobre cachê
           </p>
         </div>
         <div className="flex justify-center lg:justify-end">

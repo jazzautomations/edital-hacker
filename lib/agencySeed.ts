@@ -295,6 +295,6 @@ export const AGENCY_SEED: SeedLead[] = [
 export const AGENCY_INTEL = [
   "Escritório sertanejo/360 BR cobra ~50% do cachê em contrato de 5–10 ANOS com multa milionária (AudioMix pediu R$31M a Jorge & Mateus). Manager global: 15–20% do gross. Booking: ~10% do cachê do show. Agente legítimo NUNCA cobra upfront pra assinar.",
   "Regra de mercado: só procura agência quando consegue ESGOTAR show na cidade natal — draw comprovável é o que abre porta ('don't call us, we'll call you'). Antes disso, o trabalho é encher casa e documentar.",
-  "O destino dos grandes é empresa própria: Anitta (Rodamoinho), Ivete (IESSI), Ludmilla (Sem Querer), Luan (LS Music), Safadão (Camarote) — todos saíram de escritório quando ganharam leverage. O Manager é essa estrutura de prateleira por R$9,90, não mais 50% do cachê.",
+  "O Manager organiza oportunidades, preparo de editais e rotina de carreira. Radar grátis, sabatina avulsa por R$ 50 por edital e assinatura mensal ou anual. Sem comissão sobre cachê.",
   "Abordagem em agência: EPK + prova de momentum (charts, listeners, sold-out, menções) + convite pro próximo show — booker só fecha depois de VER ao vivo. Warm intro de outro artista/produtor vale 10x email frio.",
 ];

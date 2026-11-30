@@ -6,45 +6,27 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import type { Opportunity, Profile } from "@/lib/types";
 import { useAuthEmail } from "@/lib/useAuth";
-import { LIMITS, PACKS, USAGE_LABEL, type PackId, type UsageKind } from "@/lib/plans";
+import { LIMITS, PACKS, PRICING, PRICE_VERSION, priceBRL, ANNUAL_MONTHLY_CENTS, ANNUAL_SAVINGS_CENTS, USAGE_LABEL, type PackId, type UsageKind } from "@/lib/plans";
 import { useMyProfile } from "@/lib/useProfile";
 import { tidyTitle } from "@/lib/format";
 import { Badge, Button, Card, Field, Input, LinkButton, Notice, Page, PageHeader } from "@/components/ui";
 
-// Preços = os dos produtos cadastrados na AbacatePay (o que é cobrado de fato).
-const PLANS = [
-  {
-    plan: "manager",
-    name: "Manager",
-    pitch: "Pra quem vive de edital e show e quer parar de perder prazo.",
-    monthly: { price: "R$ 49,90", cycle: "MONTHLY", label: "por mês" },
-    annual: { price: "R$ 479", cycle: "ANNUALLY", label: "por ano · sai R$ 39,90/mês" },
-    features: [
-      `Coach por texto (${LIMITS.manager.coach_msg}/dia) e por voz (${LIMITS.manager.voice_min} min/mês)`,
-      `${LIMITS.manager.prospect} prospecções e ${LIMITS.manager.agency_map} mapeamentos de agência por mês`,
-      "WhatsApp conectado: pede dados e assinaturas da banda",
-      `${LIMITS.manager.sign_doc} documentos pra assinar por mês`,
-      "Sabatina de banca ilimitada",
-      "Aviso de prazo e de certidão vencendo",
-    ],
-  },
-  {
-    plan: "manager_pro",
-    name: "Manager Pro",
-    pitch: "Pra quem executa projeto aprovado e precisa prestar contas.",
-    monthly: { price: "R$ 99,90", cycle: "MONTHLY", label: "por mês" },
-    annual: { price: "R$ 959", cycle: "ANNUALLY", label: "por ano · sai R$ 79,90/mês" },
-    features: [
-      "Tudo do Manager",
-      `Voz: ${LIMITS.manager_pro.voice_min} min/mês · coach ${LIMITS.manager_pro.coach_msg} msgs/dia`,
-      `${LIMITS.manager_pro.prospect} prospecções e ${LIMITS.manager_pro.agency_map} mapeamentos de agência por mês`,
-      "Documentos pra assinar sem limite",
-      "Prestação de contas, contrato de show e revisão de contrato",
-      "Roteiro ECAD e rider técnico em PDF",
-    ],
-    featured: true,
-  },
-];
+// Uma assinatura, com os mesmos recursos nos dois ciclos.
+const PLANS = [{
+  plan: "manager", name: "Manager", featured: true,
+  pitch: "Sua rotina de editais, documentos, shows e cachês em um só lugar.",
+  monthly: { price: priceBRL(PRICING.monthlyCents), cycle: "MONTHLY", label: "por mês · cobrança mensal" },
+  annual: { price: priceBRL(PRICING.annualCents), cycle: "ANNUALLY", label: `por ano · equivalente a ${priceBRL(ANNUAL_MONTHLY_CENTS)}/mês` },
+  features: [
+    "Sabatinas de editais incluídas na assinatura",
+    `Coach por texto: ${LIMITS.manager.coach_msg} mensagens por mês`,
+    `Coach por voz: ${LIMITS.manager.voice_min} minutos por mês`,
+    `${LIMITS.manager.prospect} prospecções e ${LIMITS.manager.agency_map} mapeamento de agência por mês`,
+    "Cofre de documentos, checklists e alertas de validade",
+    `WhatsApp e até ${LIMITS.manager.sign_doc} documentos para assinar por mês`,
+    "Agenda de cachês, contratos, rider e prestação de contas",
+  ],
+}];
 
 const fmtCpf = (v: string) => {
   const d = v.replace(/\D/g, "").slice(0, 11);
@@ -57,7 +39,7 @@ function Inner() {
   const params = useSearchParams();
   const unlockOpp = params.get("unlock");
   const { email, ready, token } = useAuthEmail();
-  const [cycle, setCycle] = useState<"MONTHLY" | "ANNUALLY">("ANNUALLY");
+  const [cycle, setCycle] = useState<"MONTHLY" | "ANNUALLY">("MONTHLY");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [cpf, setCpf] = useState("");
@@ -134,7 +116,7 @@ function Inner() {
     setBusy("pix");
     setError(null);
     try {
-      setPix((await pixQr({ profileId: profile._id as any, opportunityId: unlockOpp as any, taxId: cpf })) as Pix);
+      setPix((await pixQr({ offerVersion: PRICE_VERSION, profileId: profile._id as any, opportunityId: unlockOpp as any, taxId: cpf })) as Pix);
     } catch (e) {
       setError(/CPF inválido/.test(String(e)) ? "Esse CPF não confere. Olha os números e tenta de novo." : "Não deu pra gerar o Pix agora. Tenta de novo em instantes.");
     } finally {
@@ -149,6 +131,7 @@ function Inner() {
     try {
       const base = window.location.origin;
       const r = await subscribe({
+        offerVersion: PRICE_VERSION,
         profileId: profile._id as any,
         plan: planId,
         cycle,
@@ -242,9 +225,9 @@ function Inner() {
   return (
     <Page width="max-w-4xl">
       <PageHeader
-        title="Menos que a comissão de um show."
-        description="Um booker fica com 15 a 20% de cada cachê. O Manager custa um valor fixo e não tira nada do que você ganha."
-        actions={profile && plan ? <Badge tone={plan.plan === "free" ? "neutral" : "good"}>Plano atual: {plan.plan === "free" ? "grátis" : plan.plan === "manager_pro" ? "Manager Pro" : "Manager"}</Badge> : undefined}
+        title="Radar grátis. Preparo quando você precisar."
+        description="Prepare um edital com a sabatina avulsa ou acompanhe sua carreira com a assinatura Manager."
+        actions={profile && plan ? <Badge tone={plan.plan === "free" ? "neutral" : "good"}>Plano atual: {plan.plan === "free" ? "grátis" : "Manager"}</Badge> : undefined}
       />
 
       {ready && !profile && profile !== undefined || (ready && !email) ? (
@@ -257,10 +240,13 @@ function Inner() {
       ) : null}
 
       {error && <div className="mb-6"><Notice tone="bad">{error}</Notice></div>}
+      <section className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-neutral-800 pb-6">
+        <div><h2 className="text-xl font-semibold text-neutral-50">Radar de editais: grátis</h2><p className="mt-1 text-sm text-neutral-400">Encontre oportunidades por área, estado e prazo. Sem assinatura.</p></div>
+        <LinkButton href="/oportunidades" variant="secondary">Abrir radar gratuito</LinkButton>
+      </section>
 
       {unlockOpp && (
         <Card as="section" className="mb-10 border-emerald-500/40">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-emerald-400">Só este edital</p>
           <h2 className="mt-2 text-xl font-semibold text-neutral-50">
             {opp ? tidyTitle(opp.name) : "Destravar a sabatina deste edital"}
           </h2>
@@ -277,7 +263,7 @@ function Inner() {
           ) : (
             <>
               <p className="mt-2 text-sm leading-relaxed text-neutral-400">
-                Sabatina completa deste edital por um Pix único de R$ 9,90. Sem assinatura, sem renovação.
+                Sabatina completa deste edital por um Pix único de {priceBRL(PRICING.sabatinaCents)}. Sem assinatura, sem renovação.
               </p>
               <form
                 className="mt-5 flex flex-wrap items-end gap-3"
@@ -290,7 +276,7 @@ function Inner() {
                   <Input inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" value={cpf} onChange={(e) => setCpf(fmtCpf(e.target.value))} />
                 </Field>
                 <Button type="submit" size="lg" loading={busy === "pix"} disabled={!profile} className="mb-[1.375rem]">
-                  Gerar Pix de R$ 9,90
+                  Gerar Pix de {priceBRL(PRICING.sabatinaCents)}
                 </Button>
               </form>
             </>
@@ -299,7 +285,7 @@ function Inner() {
       )}
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold text-neutral-50">{unlockOpp ? "Ou assina e sabatina todos" : "Escolhe teu plano"}</h2>
+        <h2 className="text-xl font-semibold text-neutral-50">{unlockOpp ? "Ou assina e sabatina todos" : "Assinatura Manager"}</h2>
         <div role="group" aria-label="Ciclo de cobrança" className="flex rounded-full border border-neutral-800 p-1">
           {(["ANNUALLY", "MONTHLY"] as const).map((c) => (
             <button
@@ -308,21 +294,36 @@ function Inner() {
               aria-pressed={cycle === c}
               className={`rounded-full px-4 py-1.5 text-sm ${cycle === c ? "bg-neutral-100 font-semibold text-neutral-950" : "text-neutral-400 hover:text-neutral-100"}`}
             >
-              {c === "MONTHLY" ? "Mensal" : "Anual · 20% off"}
+              {c === "MONTHLY" ? "Mensal" : "Anual · 2 meses de desconto"}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className={`grid gap-5 ${unlockOpp ? "" : "md:grid-cols-2"}`}>
+        {!unlockOpp && (
+          <section className="flex flex-col rounded-2xl border border-neutral-800 bg-neutral-900/50 p-6 sm:p-7">
+            <h2 className="text-lg font-semibold text-neutral-50">Sabatina de um edital</h2>
+            <p className="mt-1 text-sm text-neutral-400">Para preparar uma proposta específica.</p>
+            <p className="mt-5 font-display text-5xl text-neutral-50">{priceBRL(PRICING.sabatinaCents)}</p>
+            <p className="mt-1 text-sm text-neutral-400">por edital · pagamento único</p>
+            <ul className="mt-6 flex flex-1 flex-col gap-3 text-sm text-neutral-200">
+              <li>Entrevista com os critérios do edital escolhido</li>
+              <li>Parecer simulado com nota e pontos de melhoria</li>
+              <li>Checklist dos documentos que faltam</li>
+              <li>Novas tentativas no mesmo edital, sem assinatura</li>
+            </ul>
+            <LinkButton href="/oportunidades" variant="secondary" className="mt-7 w-full" size="lg">Escolher um edital</LinkButton>
+          </section>
+        )}
         {PLANS.map((p) => {
           const opt = cycle === "MONTHLY" ? p.monthly : p.annual;
           const current = plan?.plan === p.plan;
           return (
-            <div key={p.plan} className={`flex flex-col rounded-3xl border p-6 sm:p-7 ${p.featured ? "border-emerald-500/50 bg-emerald-500/5" : "border-neutral-800 bg-neutral-900/50"}`}>
+            <div key={p.plan} className={`flex flex-col rounded-2xl border p-6 sm:p-7 ${p.featured ? "border-emerald-500/50 bg-emerald-500/5" : "border-neutral-800 bg-neutral-900/50"}`}>
               <div className="flex items-center justify-between">
                 <p className="text-lg font-semibold text-neutral-50">{p.name}</p>
-                {p.featured && <Badge tone="good">mais completo</Badge>}
+                {cycle === "ANNUALLY" && <Badge tone="good">Economize {priceBRL(ANNUAL_SAVINGS_CENTS)}/ano</Badge>}
               </div>
               <p className="mt-1 text-sm text-neutral-400">{p.pitch}</p>
               <p className="mt-5 font-display text-5xl text-neutral-50">{opt.price}</p>
@@ -337,11 +338,11 @@ function Inner() {
               </ul>
               {profile ? (
                 <Button className="mt-7 w-full" size="lg" variant={p.featured ? "primary" : "secondary"} loading={busy === `sub${p.plan}`} disabled={current || busy !== null} onClick={() => assinar(p.plan)}>
-                  {current ? "Teu plano atual" : `Assinar ${p.name}`}
+                  {current ? "Teu plano atual" : `Assinar por ${opt.price}/${cycle === "MONTHLY" ? "mês" : "ano"}`}
                 </Button>
               ) : (
                 <LinkButton href={loginHref} className="mt-7 w-full" size="lg" variant={p.featured ? "primary" : "secondary"}>
-                  Criar perfil pra assinar
+                  Criar perfil para assinar
                 </LinkButton>
               )}
             </div>
@@ -355,7 +356,7 @@ function Inner() {
         </Card>
       )}
 
-      <section className="mt-10">
+      {usage && usage.plan !== "free" && <section className="mt-10">
         <h2 className="text-xl font-semibold text-neutral-50">Precisa de mais no mês?</h2>
         <p className="mt-1 text-sm text-neutral-400">Pacote avulso no Pix, sem assinatura. O crédito não vence.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -380,10 +381,10 @@ function Inner() {
             </div>
           ))}
         </div>
-      </section>
+      </section>}
 
       <p className="mt-5 text-sm leading-relaxed text-neutral-500">
-        Grátis pra sempre: radar de editais, cofre de documentos, 1 sabatina, coach por texto (15 mensagens/dia) e 5 minutos de voz por mês. Pagamento por Pix ou cartão via AbacatePay. Cancela quando quiser.
+        O radar é gratuito, sem cartão. A sabatina avulsa não renova. A assinatura mensal ou anual tem os mesmos recursos e franquias mensais; o anual é cobrado pelo valor total do ano. Sem comissão sobre cachê.
       </p>
     </Page>
   );

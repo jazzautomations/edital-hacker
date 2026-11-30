@@ -19,7 +19,10 @@ const { getFunctionName } = require('convex/server');
 const { readLimited, documentContentType } = require('../lib/filePolicy.ts');
 const { tokenUsage, estimateTokenUsd } = require('../lib/aiCosts.ts');
 const { chatWithTools } = require('../lib/llm.ts');
-const { ownsVoiceSession } = require('../convex/usage.ts');
+const { ownsVoiceSession, consume } = require('../convex/usage.ts');
+const { authorizeTurn } = require('../convex/sabatina.ts');
+const { PRICING, ANNUAL_MONTHLY_CENTS, ANNUAL_SAVINGS_CENTS, PERIOD, periodKey } = require('../lib/plans.ts');
+const { verifyProduct } = require('../lib/abacatepay.ts');
 const { PRIVATE_FUNCTIONS } = require('../lib/privateFunctions.ts');
 const access = require('../convex/access.ts');
 const tokens = { a:'a'.repeat(48), b:'b'.repeat(48) };
@@ -119,5 +122,29 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name)}
      assert(observed.every(u=>u.inputTokens===1000&&u.outputTokens===500&&u.provider==='primary'));
    }finally{global.fetch=oldFetch;for(const k of Object.keys(process.env))if(!(k in original))delete process.env[k];Object.assign(process.env,original)}
  });
- console.log(`${passed} security/cost checks passed; synthetic records only.`);
+ await test('annual pricing grants two months discount and one-off is exactly R$50',async()=>{
+   assert.equal(PRICING.sabatinaCents,5000);assert(ANNUAL_MONTHLY_CENTS<PRICING.monthlyCents);assert.equal(ANNUAL_SAVINGS_CENTS,2*PRICING.monthlyCents);
+ });
+ await test('free account needs a paid unlock even before its first sabatina',async()=>{
+   const denied=await authorizeTurn._handler(ctx,{token:tokens.a,opportunityId:'opportunities:test'});assert.equal(denied.reason,'payment');
+   seed('unlockedEdits','unlockedEdits:a',{profileId:'profiles:a',opportunityId:'opportunities:test'});
+   assert.equal((await authorizeTurn._handler(ctx,{token:tokens.a,opportunityId:'opportunities:test'})).ok,true);
+   assert.equal((await authorizeTurn._handler(ctx,{token:tokens.b,opportunityId:'opportunities:test'})).reason,'payment');
+ });
+ await test('coach allowance is monthly and cannot exceed its paid limit',async()=>{
+   assert.equal(PERIOD.coach_msg,'mes');records.get('profiles:a').plan='manager';
+   seed('usage','usage:boundary',{profileId:'profiles:a',kind:'coach_msg',period:periodKey('coach_msg'),used:299});
+   assert.equal((await consume(ctx,'profiles:a','coach_msg')).ok,true);
+   assert.equal((await consume(ctx,'profiles:a','coach_msg')).ok,false);
+ });
+ await test('catalog price and cycle must match before checkout',async()=>{
+   const old=global.fetch;process.env.ABACATEPAY_API_KEY='synthetic';
+   try {
+    global.fetch=async()=>new Response(JSON.stringify({success:true,data:{price:9900,currency:'BRL',cycle:'MONTHLY',status:'ACTIVE'}}));
+    await verifyProduct('synthetic-product',9900,'MONTHLY');
+    await assert.rejects(()=>verifyProduct('synthetic-product',4990,'MONTHLY'),/oferta publicada/);
+    await assert.rejects(()=>verifyProduct('synthetic-product',9900,'ANNUALLY'),/oferta publicada/);
+   } finally {global.fetch=old;delete process.env.ABACATEPAY_API_KEY;}
+ });
+ console.log(`${passed} security/cost/pricing checks passed; synthetic records only.`);
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,6 +1,6 @@
 import { assertOwned } from "./access";
 import { v } from "convex/values";
-import { PACKS, type PackId } from "../lib/plans";
+import { PACKS, PRICING, PRICE_VERSION, type PackId } from "../lib/plans";
 import { action, internalMutation, internalQuery, query, type MutationCtx } from "./_generated/server";
 import { api, internal } from "./_generated/api";
 import {
@@ -11,13 +11,12 @@ import {
   isSandbox,
   simulatePixPayment,
   validTaxId,
+  verifyProduct,
 } from "../lib/abacatepay";
 
 const PRODUCT_ENV: Record<string, string | undefined> = {
-  "manager:MONTHLY": process.env.ABACATE_PRODUCT_MANAGER_MONTHLY,
-  "manager:ANNUALLY": process.env.ABACATE_PRODUCT_MANAGER_ANNUAL,
-  "manager_pro:MONTHLY": process.env.ABACATE_PRODUCT_PRO_MONTHLY,
-  "manager_pro:ANNUALLY": process.env.ABACATE_PRODUCT_PRO_ANNUAL,
+  "manager:MONTHLY": process.env.ABACATE_PRODUCT_MANAGER_MONTHLY_V2,
+  "manager:ANNUALLY": process.env.ABACATE_PRODUCT_MANAGER_ANNUAL_V2,
 };
 
 export const planStatus = query({
@@ -50,6 +49,7 @@ export const planStatus = query({
 
 export const subscribe = action({
   args: {
+    offerVersion: v.optional(v.string()),
     token: v.optional(v.string()), secret: v.optional(v.string()),
     profileId: v.id("profiles"),
     plan: v.string(),
@@ -59,8 +59,11 @@ export const subscribe = action({
   },
   handler: async (_ctx, { token, secret, ...args }) => {
     await _ctx.runQuery(internal.access.authorize, { token, secret, scope: args });
+    if (args.plan !== "manager" || !["MONTHLY", "ANNUALLY"].includes(args.cycle)) throw new Error("Plano ou ciclo inválido");
+    if (args.offerVersion !== PRICE_VERSION) throw new Error("Atualize a página para conferir os preços atuais.");
     const productId = PRODUCT_ENV[`${args.plan}:${args.cycle}`];
     if (!productId) throw new Error(`Produto não configurado: ${args.plan} ${args.cycle}`);
+    await verifyProduct(productId, args.cycle === "MONTHLY" ? PRICING.monthlyCents : PRICING.annualCents, args.cycle);
     return await createSubscriptionCheckout({
       productId,
       externalId: args.profileId,
@@ -72,6 +75,7 @@ export const subscribe = action({
 
 export const unlockEdital = action({
   args: {
+    offerVersion: v.optional(v.string()),
     token: v.optional(v.string()), secret: v.optional(v.string()),
     profileId: v.id("profiles"),
     opportunityId: v.id("opportunities"),
@@ -80,8 +84,10 @@ export const unlockEdital = action({
   },
   handler: async (_ctx, { token, secret, ...args }) => {
     await _ctx.runQuery(internal.access.authorize, { token, secret, scope: args });
-    const productId = process.env.ABACATE_PRODUCT_UNLOCK;
+    if (args.offerVersion !== PRICE_VERSION) throw new Error("Atualize a página para conferir os preços atuais.");
+    const productId = process.env.ABACATE_PRODUCT_UNLOCK_V2;
     if (!productId) throw new Error("Produto UNLOCK não configurado");
+    await verifyProduct(productId, PRICING.sabatinaCents);
     return await createOneOffCheckout({
       productId,
       externalId: `unlock:${args.profileId}:${args.opportunityId}`,
@@ -92,9 +98,10 @@ export const unlockEdital = action({
 });
 
 // PIX inline: QR na tela do paywall, sem redirect.
-// Preço do unlock vem de env (ABACATE_UNLOCK_PRICE_CENTS, default 990 = R$9,90).
+// Fonte única do preço: PRICING, também usado pelo frontend.
 export const pixUnlock = action({
   args: {
+    offerVersion: v.optional(v.string()),
     token: v.optional(v.string()), secret: v.optional(v.string()),
     profileId: v.id("profiles"),
     opportunityId: v.id("opportunities"),
@@ -106,7 +113,8 @@ export const pixUnlock = action({
     if (!profile) throw new Error("Perfil não encontrado");
     const taxId = validTaxId(args.taxId);
     if (!taxId) throw new Error("CPF inválido — confere os números");
-    const amount = Number(process.env.ABACATE_UNLOCK_PRICE_CENTS ?? 990);
+    if (args.offerVersion !== PRICE_VERSION) throw new Error("Atualize a página para conferir os preços atuais.");
+    const amount = PRICING.sabatinaCents;
     const qr = await createPixQr({
       amount,
       description: "Manager - destrava edital",
@@ -268,6 +276,9 @@ export const applyEvent = internalMutation({
       await ctx.db.patch(profileId, {
         plan: active === "ACTIVE" ? rec.plan : active === "CANCELLED" ? "free" : profile.plan,
       });
+      if (active === "ACTIVE" && profile.plan === "free" && profile.onboardedAt && !profile.careerIntelAt) {
+        await ctx.scheduler.runAfter(0, internal.onboard.study, { profileId });
+      }
       return { applied: args.kind, status: active };
     }
 

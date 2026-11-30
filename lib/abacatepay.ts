@@ -135,6 +135,14 @@ async function get(path: string) {
   return json.data;
 }
 
+/** Refuse a checkout with a stale price or billing cycle. */
+export async function verifyProduct(id: string, price: number, cycle?: string): Promise<void> {
+  const product = await get(`/products/get?id=${encodeURIComponent(id)}`);
+  if (!product || Number(product.price) !== price || (product.cycle ?? null) !== (cycle ?? null) || product.currency !== "BRL" || product.status !== "ACTIVE") {
+    throw new Error("O produto de pagamento não corresponde à oferta publicada.");
+  }
+}
+
 /** Status de uma cobrança Pix inline: PENDING | PAID | EXPIRED | CANCELLED… */
 export async function checkPix(id: string): Promise<{ status: string }> {
   return await get(`/transparents/check?id=${encodeURIComponent(id)}`);
